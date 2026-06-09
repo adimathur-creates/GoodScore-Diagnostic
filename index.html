@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoodScore Retention &amp; Trust Diagnostic — Aditya Mathur</title>
+<meta name="description" content="A product analytics memo on India's fastest-growing credit-score app, built from public signals only. By Aditya Mathur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1a1d23; --muted:#5c6370; --accent:#0f4c81; --accent-soft:#eaf1f7;
+    --rule:#e3e6ea; --bg:#fdfcfa; --card:#ffffff; --warn:#9a4a16; --warn-soft:#faf1e8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;font-size:18px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:720px;margin:0 auto;padding:64px 24px 96px}
+  .kicker{font-family:'Inter Tight',sans-serif;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+  h1{font-size:40px;line-height:1.15;font-weight:700;letter-spacing:-.01em;margin-bottom:14px}
+  .standfirst{font-size:21px;line-height:1.5;color:var(--muted);font-style:italic;margin-bottom:20px}
+  .byline{font-family:'Inter Tight',sans-serif;font-size:14px;color:var(--muted);padding-bottom:28px;border-bottom:1px solid var(--rule);margin-bottom:40px}
+  .byline a{color:var(--accent);text-decoration:none}
+  h2{font-family:'Inter Tight',sans-serif;font-size:23px;font-weight:700;letter-spacing:-.01em;margin:48px 0 16px}
+  h3{font-family:'Inter Tight',sans-serif;font-size:17px;font-weight:600;margin:32px 0 10px;color:var(--accent)}
+  p{margin-bottom:16px}
+  strong{font-weight:600}
+  ul,ol{margin:0 0 16px 22px}
+  li{margin-bottom:8px}
+  .funnel{background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:6px;padding:20px 22px;font-family:'Inter Tight',sans-serif;font-size:14.5px;line-height:1.9;margin:20px 0 24px;color:#27435e}
+  .card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:24px 26px;margin:20px 0}
+  .card .tag{font-family:'Inter Tight',sans-serif;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--warn);background:var(--warn-soft);display:inline-block;padding:3px 10px;border-radius:99px;margin-bottom:10px}
+  .card h3{margin-top:0;color:var(--ink)}
+  blockquote{border-left:3px solid var(--rule);padding:2px 0 2px 18px;margin:14px 0 16px;color:var(--muted);font-style:italic}
+  .label{font-family:'Inter Tight',sans-serif;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+  .caveat{background:var(--warn-soft);border-radius:8px;padding:16px 20px;font-size:16.5px;margin:18px 0}
+  .metric-tree li::marker{color:var(--accent)}
+  .exp{counter-increment:exp}
+  footer{margin-top:56px;padding-top:24px;border-top:1px solid var(--rule);font-family:'Inter Tight',sans-serif;font-size:13.5px;color:var(--muted);line-height:1.7}
+  @media(max-width:540px){h1{font-size:31px}.standfirst{font-size:18px}body{font-size:16.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="kicker">Product Analytics Memo · Self-Directed Project</div>
+  <h1>GoodScore Retention &amp; Trust Diagnostic</h1>
+  <p class="standfirst">A hypothesis-driven read of India's fastest-growing credit-score app — built entirely from public signals.</p>
+  <p class="byline">By <strong>Aditya Mathur</strong> · June 2026 · <a href="mailto:adityamathur2004@gmail.com">adityamathur2004@gmail.com</a> · <a href="https://linkedin.com/in/adityaamathur">linkedin.com/in/adityaamathur</a></p>
+
+  <h2>Why this memo exists</h2>
+  <p>GoodScore has the hard part done: 1&nbsp;Cr+ downloads, a 4.7★ rating across ~6 lakh Play Store reviews, 5M+ active users, and a fresh $13M Series&nbsp;A led by Peak&nbsp;XV. The growth engine works.</p>
+  <p>But GoodScore is a <em>subscription</em> fintech (₹99/month), and subscription fintech lives or dies on one thing growth can't buy: <strong>trust-driven retention</strong>. A user who feels misled about what's free, confused about why their score differs from CIBIL, or stranded by support doesn't just churn — they leave a public review that taxes every future install.</p>
+  <p>This memo is a structured read of GoodScore's public review base. It maps the friction, proposes a metric tree, and designs three experiments a product analyst could ship in their first month. It uses public data only, so every number is directional — the point is to show how I'd structure the problem, not to pretend I've seen the warehouse.</p>
+
+  <h2>Method</h2>
+  <ol>
+    <li>Pulled recent public reviews from GoodScore's Play Store listing (4.7★, ~5.99L ratings) and app-store metadata.</li>
+    <li>Clustered negative and mixed reviews into recurring friction themes, weighted by recency and "found helpful" counts.</li>
+    <li>For each cluster: formed a hypothesis about the underlying product mechanic, then defined the internal evidence that would confirm or kill it.</li>
+    <li>Built a metric tree and three experiment designs against the highest-leverage clusters.</li>
+  </ol>
+  <div class="caveat"><strong>Honest caveat:</strong> public reviews over-sample angry users and under-sample silent churners. Treat cluster sizes as signal of <em>existence and severity</em>, not incidence rates.</div>
+
+  <h2>The funnel as I understand it</h2>
+  <div class="funnel">
+    Install → Mobile/PAN verification → Bureau pull (Experian + CRIF)<br>
+    → Free score view → Paywall (₹99/mo) → Subscriber<br>
+    → Weekly engagement (score refresh, video analysis, bill reminders)<br>
+    → Score improvement → Loan/card marketplace conversion
+  </div>
+  <p>Two revenue events sit at opposite ends: the ₹99 subscription (early, low-value, trust-sensitive) and marketplace conversion (late, high-value, trust-dependent). Everything in between is a trust pipeline.</p>
+
+  <h2>Four friction clusters</h2>
+
+  <div class="card">
+    <span class="tag">Cluster 1</span>
+    <h3>Paywall perception: "they charge you to even check your score"</h3>
+    <p>Recent reviews accuse GoodScore of charging for what competitors give free. One March 2026 review (21 helpful votes): </p>
+    <blockquote>"Nothing is free… they're charging you for even checking CIBIL score."</blockquote>
+    <p>The company's reply lists real paid value — daily refresh, expert support — but the reply existing at all is the symptom.</p>
+    <p><span class="label">Hypothesis</span><br>The free-vs-paid boundary is communicated <em>after</em> emotional investment (verification complete, teaser seen), which reads as bait-and-switch to a segment of users — even though the paid tier is defensible.</p>
+    <p><span class="label">Kill test</span><br>Cohort uninstall rate and 1★-review rate within 24h of first paywall exposure, split by entry source. If paid-ad cohorts (primed by "free score" messaging) show elevated rates vs organic, the gap is upstream of the product.</p>
+  </div>
+
+  <div class="card">
+    <span class="tag">Cluster 2</span>
+    <h3>The CIBIL mismatch: a trust leak built into the architecture</h3>
+    <p>GoodScore uses Experian + CRIF — RBI-authorized and legitimate. But the Indian user's mental model of "credit score" is CIBIL; lenders quote CIBIL, and reviews show users treating the Experian/CRIF number as <em>wrong</em> when it differs:</p>
+    <blockquote>"It doesn't give the actual score which I found in my CIBIL profile."</blockquote>
+    <p><span class="label">Hypothesis</span><br>Score-mismatch confusion is a leading indicator of churn for users who cross-check, and it contaminates the perceived accuracy of everything else the app says.</p>
+    <p><span class="label">Kill test</span><br>Tag users who view a score-explainer screen vs those who don't, against D30 retention. A large gap means an explainer intervention is cheap and high-leverage.</p>
+  </div>
+
+  <div class="card">
+    <span class="tag">Cluster 3</span>
+    <h3>Support quality after the AI migration</h3>
+    <p>A May 2026 review:</p>
+    <blockquote>"The system mostly runs on AI chat, and I haven't received a single call in the last month… same questions asked repeatedly without resolution."</blockquote>
+    <p>For a product whose paid promise includes <em>expert guidance</em>, support <strong>is</strong> the product. AI deflection that fails to resolve converts a retention asset into a churn driver.</p>
+    <p><span class="label">Hypothesis</span><br>AI-chat containment rate is being optimized as a cost metric while resolution rate degrades silently — the classic mistake of measuring deflection instead of resolution.</p>
+    <p><span class="label">Kill test</span><br>Plot subscriber churn against support-contact recency. If users who contacted support churn <em>more</em> than those who never did, the support loop is net-negative and needs a human-escalation valve.</p>
+  </div>
+
+  <div class="card">
+    <span class="tag">Cluster 4</span>
+    <h3>Autopay and cancellation friction</h3>
+    <p>Earlier review waves flagged ₹99 auto-debits users didn't recall consenting to, and a cancellation flow with a 2-day processing lag that bills users who cancel the day before renewal.</p>
+    <p><span class="label">Hypothesis</span><br>Short-term revenue retained through cancellation friction is dwarfed by its long-term cost: chargebacks, 1★ reviews, and poisoned referral economics.</p>
+    <p><span class="label">Kill test</span><br>Compare LTV of friction-retained users (cancelled, then re-billed) vs cleanly-cancelled users who later return. If friction-retained users churn within 1–2 cycles anyway, the friction is pure brand damage.</p>
+  </div>
+
+  <h2>Metric tree</h2>
+  <p><strong>North Star: Weekly Active Credit Improvers (WACI)</strong> — subscribers completing ≥1 score-improving action per week (bill paid via reminder, utilization reduced, dispute filed). This ties usage to the outcome GoodScore actually sells: a 750+ score.</p>
+  <ul class="metric-tree">
+    <li><strong>Acquisition:</strong> install→verification rate; verification→first-score rate (bureau-pull failures are silent killers)</li>
+    <li><strong>Monetisation:</strong> paywall view→subscribe; 24h post-paywall uninstall rate (the trust tax)</li>
+    <li><strong>Engagement:</strong> WACI; weekly score-refresh opens; video-analysis completion rate</li>
+    <li><strong>Retention:</strong> D30/D90 subscriber retention; cancellation-intent rate; support-contact→churn lift</li>
+    <li><strong>Trust (the layer most teams skip):</strong> 1★-review rate per 1,000 installs; CIBIL-mismatch ticket share; refund/chargeback rate</li>
+    <li><strong>Outcome:</strong> median score delta at 90 days; marketplace conversion of 750+ graduates</li>
+  </ul>
+
+  <h2>Three experiments for month one</h2>
+  <div class="card exp">
+    <h3>E1 — Transparent paywall</h3>
+    <p>Variant shows a "what's free / what's paid" comparison <em>before</em> bureau verification. <strong>Primary:</strong> paywall→subscribe conversion. <strong>Guardrails:</strong> verification completion, 24h uninstall, 1★-review rate. <strong>Prediction:</strong> conversion holds or dips slightly; trust-tax metrics improve; net LTV positive. At GoodScore's volume, a week per arm clears any reasonable minimum detectable effect.</p>
+  </div>
+  <div class="card exp">
+    <h3>E2 — Score-mismatch pre-emption</h3>
+    <p>Interstitial on first score view: "Why your GoodScore number may differ from CIBIL — and why both are real." <strong>Primary:</strong> D30 retention of cross-checking users (proxy: revisit score &gt;3× in week 1). <strong>Secondary:</strong> mismatch-themed support tickets.</p>
+  </div>
+  <div class="card exp">
+    <h3>E3 — Human escape hatch</h3>
+    <p>After two unresolved AI-chat turns, offer subscribers a scheduled callback. <strong>Primary:</strong> support-contact→30-day churn. <strong>Secondary:</strong> CSAT, cost per resolution. This tests whether the support cost line is actually a retention investment.</p>
+  </div>
+
+  <h2>What I'd do with warehouse access</h2>
+  <p>Public data ends here. With internal data I would: validate cluster incidence against ticket taxonomies; build the WACI dashboard (Metabase/Looker) with the trust layer as a first-class section; and run E1 first, because it sits at the intersection of revenue, reviews, and CAC efficiency.</p>
+
+  <footer>
+    Built as a self-directed project for GoodScore's Product Analyst role. All data from public sources — the Google Play listing and reviews, and press coverage of the Series&nbsp;A. No internal information was used or implied.<br><br>
+    Aditya Mathur · Bengaluru · <a href="mailto:adityamathur2004@gmail.com" style="color:var(--accent)">adityamathur2004@gmail.com</a>
+  </footer>
+
+</div>
+</body>
+</html>
